@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>krishidost — Home</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Top Sticky Navbar -->
+  <nav class="navbar">
+    <div class="navbar-container">
+      <!-- Left: Logo + Links -->
+      <div class="navbar-left">
+        <div class="logo">
+          <i class="fas fa-leaf"></i> krishidost
+        </div>
+        <div class="nav-links desktop-only">
+          <a href="index.html" class="nav-link active">Home</a>
+          <a href="pages/weather.html" class="nav-link">Weather</a>
+          <a href="pages/market.html" class="nav-link">Market Prices</a>
+          <a href="pages/chat.html" class="nav-link">AI Chat</a>
+        </div>
+      </div>
+
+      <!-- Right: Theme Toggle + Profile + Hamburger -->
+      <div class="navbar-right">
+        <button id="themeToggle" class="icon-btn" title="Toggle theme" aria-label="Toggle dark/light theme">
+          <i class="fas fa-moon"></i>
+        </button>
+        <a href="pages/profile.html" class="profile-icon" title="Open profile">
+          <i class="fas fa-user-circle"></i>
+        </a>
+        <button id="hamburger" class="hamburger mobile-only" aria-label="Toggle menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Left Collapsible Sidebar Menu -->
+  <aside id="sidebar" class="sidebar expanded">
+    <div class="sidebar-header">
+      <button id="toggleSidebar" class="collapse-btn" aria-label="Toggle sidebar" title="Collapse/expand menu">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="menu-item">
+        <a href="index.html">
+          <i class="fas fa-th-large"></i>
+          <span class="menu-label">Dashboard</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="pages/community.html">
+          <i class="fas fa-comments"></i>
+          <span class="menu-label">Community</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="pages/weather.html">
+          <i class="fas fa-book"></i>
+          <span class="menu-label">All Contents</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="pages/reels.html">
+          <i class="fas fa-film"></i>
+          <span class="menu-label">Reels</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="pages/market.html">
+          <i class="fas fa-newspaper"></i>
+          <span class="menu-label">News</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="pages/experience.html">
+          <i class="fas fa-lightbulb"></i>
+          <span class="menu-label">Experience Corner</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="pages/profile.html">
+          <i class="fas fa-cog"></i>
+          <span class="menu-label">Profile Settings</span>
+        </a>
+      </li>
+      <li class="menu-item logout">
+        <a href="#" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i>
+          <span class="menu-label">Logout</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Mobile Menu Backdrop -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h1 class="hero-title">Welcome to KrishiDost — Empowering Farmers</h1>
+        <p class="hero-subtitle">Real-time weather, market prices, expert guidance, and community support — all in one place.</p>
+        <a href="#features" class="btn btn-hero">Get Started</a>
+      </div>
+    </section>
+
+    <!-- Feature Cards Section -->
+    <section id="features" class="features-section">
+      <div class="section-header">
+        <h2>Explore Our Features</h2>
+        <p class="section-subtitle">Everything you need to succeed in farming</p>
+      </div>
+      
+      <div class="grid">
+        <article class="card">
+          <div class="card-icon">☀️</div>
+          <h3>Weather</h3>
+          <p>Real-time weather forecasts and alerts for your region.</p>
+          <a href="pages/weather.html" class="btn btn-secondary">Learn More</a>
+        </article>
+        <article class="card">
+          <div class="card-icon">📈</div>
+          <h3>Market Prices</h3>
+          <p>Daily commodity prices and market trends.</p>
+          <a href="pages/market.html" class="btn btn-secondary">Check Prices</a>
+        </article>
+        <article class="card">
+          <div class="card-icon">🤖</div>
+          <h3>AI Chat</h3>
+          <p>Ask questions and get expert farming advice instantly.</p>
+          <a href="pages/chat.html" class="btn btn-secondary">Start Chat</a>
+        </article>
+        <article class="card">
+          <div class="card-icon">👥</div>
+          <h3>Community</h3>
+          <p>Connect with farmers and share your experiences.</p>
+          <a href="pages/community.html" class="btn btn-secondary">Join Now</a>
+        </article>
+        <article class="card">
+          <div class="card-icon">🎬</div>
+          <h3>Reels</h3>
+          <p>Watch short videos and farming tips from experienced farmers.</p>
+          <a href="pages/reels.html" class="btn btn-secondary">Watch Videos</a>
+        </article>
+        <article class="card">
+          <div class="card-icon">📰</div>
+          <h3>News</h3>
+          <p>Stay updated with latest agricultural news and advisories.</p>
+          <a href="pages/market.html" class="btn btn-secondary">Read News</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2025 krishidost — Built for farmers. | <a href="#" style="color: inherit;">Privacy</a> | <a href="#" style="color: inherit;">Terms</a></p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

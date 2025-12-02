@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>krishidost — Profile</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .profile-pic { width:120px; height:120px; border-radius:50%; object-fit:cover; border:3px solid var(--primary); }
+    .stats { display:flex; justify-content:space-between; margin-top:20px; padding:12px; border-radius:12px; background:var(--surface); box-shadow:var(--shadow); }
+    .stat-item { text-align:center; font-size:14px; }
+    .stat-item span { display:block; font-weight:bold; font-size:18px; }
+    .grid { margin-top:20px; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .grid img { width:100%; height:120px; object-fit:cover; border-radius:8px; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">krishidost</div>
+    <div class="navbar-controls">
+      <button id="themeToggle" class="icon-btn">🌙</button>
+    </div>
+  </nav>
+
+  <main>
+    <h1>⚙️ Profile Settings</h1>
+
+    <!-- Profile Section (Merged) -->
+    <section>
+      <h2>Your Profile</h2>
+      <div style="background:var(--surface); padding:20px; border-radius:12px; box-shadow:var(--shadow); max-width:600px;">
+
+        <!-- Profile Image Upload -->
+        <div style="text-align:center; margin-bottom:16px;">
+          <img id="profilePic" class="profile-pic" src="" alt="Profile">
+          <br>
+          <button class="btn primary" onclick="document.getElementById('photoInput').click()">Upload Photo</button>
+          <input type="file" id="photoInput" accept="image/*" style="display:none;">
+        </div>
+
+        <!-- Name -->
+        <label>Name</label>
+        <input id="name" type="text" placeholder="Your Name" class="input">
+
+        <!-- Village -->
+        <label style="margin-top:12px;">Village</label>
+        <input id="village" type="text" placeholder="Your Village" class="input">
+
+        <!-- Bio -->
+        <label style="margin-top:12px;">Bio</label>
+        <textarea id="bio" rows="3" placeholder="Write something..." class="input"></textarea>
+
+        <button class="btn primary" style="margin-top:15px; width:100%;" onclick="saveProfile()">Save Profile</button>
+
+        <!-- Stats -->
+        <div class="stats">
+          <div class="stat-item"><span id="postsCount">0</span>Posts</div>
+          <div class="stat-item"><span id="reelsCount">0</span>Reels</div>
+          <div class="stat-item"><span id="followersCount">0</span>Followers</div>
+          <div class="stat-item"><span id="followingCount">0</span>Following</div>
+        </div>
+
+        <h3 style="margin-top:20px;">Your Posts & Reels</h3>
+        <div class="grid" id="mediaGrid">
+          <img src="https://via.placeholder.com/200">
+          <img src="https://via.placeholder.com/200">
+          <img src="https://via.placeholder.com/200">
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Preferences Section (untouched) -->
+    <section>
+      <h2>Preferences</h2>
+      <div class="grid" style="max-width:600px;">
+        <div class="card">
+          <h3>📬 Notifications</h3>
+          <label><input type="checkbox" checked> Price alerts</label><br>
+          <label><input type="checkbox" checked> Weather updates</label><br>
+          <label><input type="checkbox"> Community notifications</label>
+        </div>
+        <div class="card">
+          <h3>🎨 Display</h3>
+          <label><input type="radio" name="theme"> Light mode</label><br>
+          <label><input type="radio" name="theme" checked> Dark mode</label><br>
+          <label><input type="radio" name="theme"> Auto</label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 krishidost</p>
+  </footer>
+
+  <script>
+  // Image preview
+  document.getElementById("photoInput").addEventListener("change", function() {
+    const file = this.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById("profilePic").src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  function saveProfile() {
+    const p = {
+      id: 'user001',
+      name: document.getElementById('name').value,
+      village: document.getElementById('village').value,
+      bio: document.getElementById('bio').value,
+      photoURL: document.getElementById('profilePic').src
+    };
+    localStorage.setItem('profile', JSON.stringify(p));
+    alert('Profile saved!');
+  }
+
+  function loadProfileUI() {
+    const p = JSON.parse(localStorage.getItem('profile'));
+    if (!p) return;
+
+    document.getElementById('name').value = p.name;
+    document.getElementById('village').value = p.village;
+    document.getElementById('bio').value = p.bio;
+    document.getElementById('profilePic').src = p.photoURL;
+
+    document.getElementById('postsCount').innerText = 3;
+    document.getElementById('reelsCount').innerText = 2;
+    document.getElementById('followersCount').innerText = 120;
+    document.getElementById('followingCount').innerText = 98;
+  }
+
+  window.onload = loadProfileUI;
+  </script>
+</body>
+</html>
+

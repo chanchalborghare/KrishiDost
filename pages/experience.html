@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>krishidost — Experience Corner</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    main{max-width:960px;margin:16px auto;padding:0 16px;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px;}
+    .card{background:#fff;padding:12px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08);}
+    .btn{padding:8px 12px;border-radius:8px;border:none;cursor:pointer;background:#007bff;color:#fff;}
+    #experienceFeed .post{background:#f9f9f9;margin-bottom:12px;padding:12px;border-radius:8px;}
+    #experienceFeed .post img{max-width:100%;border-radius:8px;margin-top:8px;}
+    #experienceFeed .post .meta{font-size:12px;color:#666;margin-top:6px;}
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="logo">krishidost</div>
+  <div class="navbar-controls">
+    <button id="themeToggle" class="icon-btn" title="Toggle theme">🌙</button>
+  </div>
+</nav>
+
+<main>
+  <h1>🌾 Experience Corner</h1>
+  <p>Learn from the experiences of seasoned farmers and their success stories.</p>
+
+  <nav>
+    <a href="../index.html">🏠 Home</a>
+    <a href="weather.html">☀️ Weather</a>
+    <a href="market.html">📈 Market</a>
+    <a href="community.html">👥 Community</a>
+    <a href="reels.html">🎬 Reels</a>
+    <a href="chat.html">🤖 AI Chat</a>
+    <a href="experience.html">🌾 Experience</a>
+    <a href="profile.html">⚙️ Profile</a>
+  </nav>
+
+  <!-- Predefined success stories -->
+  <section>
+    <h2>Success Stories</h2>
+    <div id="experienceFeed" class="grid">
+      <!-- Stories will be rendered here dynamically -->
+    </div>
+  </section>
+
+  <!-- Submit experience -->
+  <section style="margin-top:24px;">
+    <h2>Share Your Experience</h2>
+    <p>Have a success story to share? Help other farmers learn from your journey.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+      <input id="expTitle" type="text" placeholder="Title" style="padding:8px;border-radius:6px;border:1px solid #ccc;">
+      <textarea id="expBody" rows="4" placeholder="Your experience..." style="padding:8px;border-radius:6px;border:1px solid #ccc;"></textarea>
+      <input type="file" id="expImage">
+      <button id="submitExp" class="btn primary">Submit Story</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>&copy; 2025 krishidost — Learning from Farmers</p>
+</footer>
+
+<script type="module">
+import { sanitize, validateFile } from './security.js';
+
+const experienceFeed = document.getElementById('experienceFeed');
+const submitExp = document.getElementById('submitExp');
+const expTitle = document.getElementById('expTitle');
+const expBody = document.getElementById('expBody');
+const expImage = document.getElementById('expImage');
+
+// Load experiences from localStorage
+function loadExperiences(){
+  const data = JSON.parse(localStorage.getItem('experienceFeed')||'[]');
+  experienceFeed.innerHTML='';
+  data.slice().reverse().forEach(exp=>{
+    const div = document.createElement('div'); div.className='post card';
+    div.innerHTML = `<h3>${exp.title}</h3>
+                     <p>${exp.body}</p>
+                     ${exp.image?'<img src="'+exp.image+'">':''}
+                     <div class="meta">By ${exp.author||'Anonymous'} | ${new Date(exp.ts).toLocaleDateString()}</div>
+                     <button onclick="deleteExperience(${exp.ts})" class="btn small" style="margin-top:6px;">Delete</button>`;
+    experienceFeed.appendChild(div);
+  });
+}
+
+// Save experience to localStorage
+function saveExperience(title, body, image){
+  const data = JSON.parse(localStorage.getItem('experienceFeed')||'[]');
+  const exp = {title:sanitize(title), body:sanitize(body), image:image, ts:Date.now(), author:JSON.parse(localStorage.getItem('profile')||'{}').name||'Anonymous'};
+  data.push(exp);
+  localStorage.setItem('experienceFeed', JSON.stringify(data));
+  loadExperiences();
+}
+
+// Delete experience
+window.deleteExperience = function(ts){
+  if(confirm('Delete this experience?')){
+    let data = JSON.parse(localStorage.getItem('experienceFeed')||'[]');
+    data = data.filter(e=>e.ts!==ts);
+    localStorage.setItem('experienceFeed', JSON.stringify(data));
+    loadExperiences();
+  }
+}
+
+// Handle submission
+submitExp.addEventListener('click', async ()=>{
+  const title = expTitle.value.trim();
+  const body = expBody.value.trim();
+  if(!title || !body){ alert('Title and body are required'); return; }
+
+  let imageData = null;
+  const file = expImage.files[0];
+  if(file){
+    if(!validateFile(file,5,['image/jpeg','image/png','image/webp'])){ alert('Invalid image or size>5MB'); return; }
+    imageData = await new Promise((res,rej)=>{
+      const reader = new FileReader();
+      reader.onload = ()=>res(reader.result);
+      reader.onerror = ()=>rej(null);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  saveExperience(title, body, imageData);
+  expTitle.value=''; expBody.value=''; expImage.value='';
+});
+
+// Initial load
+loadExperiences();
+</script>
+</body>
+</html>
+

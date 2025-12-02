@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>krishidost — AI Chat</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  /* ... your existing CSS ... */
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="logo">krishidost</div>
+  <div class="navbar-controls">
+    <button id="themeToggle" class="icon-btn" title="Toggle theme">🌙</button>
+  </div>
+</nav>
+
+<main>
+  <h1>🤖 AI Chat Advisor</h1>
+  <p>Ask about crops, pests, weather, market trends — or use voice input.</p>
+
+  <div class="chat-wrap">
+    <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+
+    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+      <div class="controls">
+        <button id="voiceBtn" class="icon-btn" title="Use voice">🎤</button>
+        <button id="historyBtn" class="icon-btn small">History</button>
+        <button id="clearBtn" class="icon-btn small">Clear</button>
+      </div>
+      <div style="text-align:right;color:#666;font-size:13px">Profile pic used for your messages</div>
+    </div>
+
+    <div class="chat-input-row">
+      <input id="chatInput" type="text" placeholder="Type your question here...">
+      <button id="sendBtn" class="btn primary">Send</button>
+    </div>
+  </div>
+
+  <section style="margin-top:18px">
+    <h2>Quick Questions</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+      <button class="quick-item" onclick="handleChatQuery('What crops should I plant this season?')">🌾 Which crop is best for my region?</button>
+      <button class="quick-item" onclick="handleChatQuery('How to manage pests organically?')">🐛 Pest management tips</button>
+      <button class="quick-item" onclick="handleChatQuery('Is rain expected?')">☔ Will it rain soon?</button>
+      <button class="quick-item" onclick="handleChatQuery('Show me market trends')">📈 Market trends today</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="fab-container">
+  <div class="fab" onclick="handleChatQuery('Tell me about fertilizer usage')">💡 Quick Tip</div>
+  <div class="fab" onclick="handleChatQuery('How to increase yield?')">🚜 Improve Yield</div>
+</div>
+
+<div id="historyPanel" class="history-panel" style="display:none">
+  <h3>Chat History</h3>
+  <div id="historyList"></div>
+</div>
+
+<!-- Use ES module -->
+<script type="module">
+import { sanitize, rateLimit } from './security.js';
+
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+const voiceBtn = document.getElementById('voiceBtn');
+const historyBtn = document.getElementById('historyBtn');
+const clearBtn = document.getElementById('clearBtn');
+const historyPanel = document.getElementById('historyPanel');
+const historyList = document.getElementById('historyList');
+
+function getUserAvatar(){
+  try{
+    const p = JSON.parse(localStorage.getItem('profile')||'null');
+    return p && p.photoURL ? p.photoURL : null;
+  }catch(e){return null}
+}
+
+function saveToHistory(item){
+  const h = JSON.parse(localStorage.getItem('chatHistory')||'[]');
+  h.push(item);
+  localStorage.setItem('chatHistory', JSON.stringify(h));
+}
+
+function loadChatFromHistory(){
+  const h = JSON.parse(localStorage.getItem('chatHistory')||'[]');
+  chatMessages.innerHTML = '';
+  h.forEach(msg => renderMessage(msg, false));
+  scrollToBottom();
+}
+
+function renderMessage(msg, save=true){
+  const div = document.createElement('div');
+  div.className = (msg.who==='user') ? 'bubble user-bubble' : 'bubble ai-bubble';
+  if(msg.who==='user'){
+    const avatar = getUserAvatar();
+    if(avatar){
+      const img = document.createElement('img'); img.src=avatar; img.className='avatar'; img.alt='you';
+      div.appendChild(img);
+    }
+    const span = document.createElement('span'); span.textContent = msg.text; div.appendChild(span);
+  } else { div.textContent = msg.text; }
+  const meta = document.createElement('div'); meta.className='meta'; meta.textContent=new Date(msg.ts).toLocaleString();
+  div.appendChild(meta);
+  chatMessages.appendChild(div);
+  if(save) saveToHistory(msg);
+  scrollToBottom();
+}
+
+function scrollToBottom(){ chatMessages.scrollTop = chatMessages.scrollHeight; }
+
+function showTyping(){ renderMessage({who:'bot', text:'AI is typing...', ts:Date.now()}, false); }
+function removeTyping(){
+  const nodes = chatMessages.querySelectorAll('.ai-bubble');
+  if(nodes.length){
+    const last = nodes[nodes.length-1];
+    if(last.textContent.includes('AI is typing')) last.remove();
+  }
+}
+
+function ruleBasedReply(text){
+  text = text.toLowerCase();
+  const w = JSON.parse(localStorage.getItem('lastWeather')||'{}');
+  if(text.includes('which crop') || text.includes('best crop')){
+    if(w.temp){ const t=w.temp; if(t>30) return 'High temp — cotton/turmeric recommended.'; if(t>=20) return 'Moderate — soybean/wheat/maize.'; return 'Cool — wheat/barley.' }
+    return 'No local weather found — fetch weather first.';
+  }
+  if(text.includes('pest')) return 'Use neem oil and pheromone traps; rotate crops.';
+  if(text.includes('rain')) return 'Check Weather page — rainy forecasts favour paddy and sowing.';
+  if(text.includes('crop')) return 'Consider soil, water, and season. Ask for specifics.';
+  return null;
+}
+
+export async function handleChatQuery(input){
+  const text = sanitize(input);
+  if(!text) return;
+  if(!rateLimit('chat', 3000)){ alert('Wait a moment before sending again'); return; }
+
+  const userMsg = {who:'user', text, ts:Date.now()};
+  renderMessage(userMsg);
+  showTyping();
+
+  const rule = ruleBasedReply(text);
+  if(rule){
+    setTimeout(()=>{
+      removeTyping();
+      renderMessage({who:'bot', text:rule, ts:Date.now()});
+    }, 600);
+    return;
+  }
+
+  setTimeout(()=>{
+    removeTyping();
+    const demoReply = 'Demo AI reply: connect a backend for full answers.';
+    renderMessage({who:'bot', text:demoReply, ts:Date.now()});
+  }, 900);
+}
+
+// UI bindings
+sendBtn.addEventListener('click', ()=>{ handleChatQuery(chatInput.value); chatInput.value=''; });
+chatInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ handleChatQuery(chatInput.value); chatInput.value=''; } });
+
+// Voice input
+let recognition=null;
+if('webkitSpeechRecognition' in window || 'SpeechRecognition' in window){
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang='en-IN';
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+  recognition.onresult=(e)=>{ const text=e.results[0][0].transcript; chatInput.value=text; handleChatQuery(text); };
+  recognition.onerror=(e)=>{ console.log('Speech error',e); };
+}
+voiceBtn.addEventListener('click', ()=>{ if(!recognition){ alert('Speech not supported'); return; } recognition.start(); });
+
+// History panel
+historyBtn.addEventListener('click', ()=>{
+  historyPanel.style.display = historyPanel.style.display==='none'?'block':'none';
+  renderHistoryPanel();
+});
+clearBtn.addEventListener('click', ()=>{
+  if(confirm('Clear chat history?')){ localStorage.removeItem('chatHistory'); chatMessages.innerHTML=''; }
+});
+function renderHistoryPanel(){
+  const h = JSON.parse(localStorage.getItem('chatHistory')||'[]');
+  historyList.innerHTML='';
+  if(!h.length) historyList.innerHTML='<p>No history</p>';
+  h.slice().reverse().forEach(item=>{
+    const d = document.createElement('div'); d.style.marginBottom='8px';
+    d.innerHTML=`<strong>${item.who}</strong>: ${item.text}<br><small style="color:#666">${new Date(item.ts).toLocaleString()}</small>`;
+    historyList.appendChild(d);
+  });
+}
+
+// Load previous chat
+window.addEventListener('load', ()=>{ 
+  loadChatFromHistory(); 
+  if(!localStorage.getItem('chatHistory')){
+    renderMessage({who:'bot', text:'Hello! Ask me about crops, pests, weather or markets.', ts:Date.now()});
+  }
+});
+</script>
+</body>
+</html>

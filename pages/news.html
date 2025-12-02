@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>krishidost — Agriculture News</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .news-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
+  .news-card{background:#fff;padding:12px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+  .news-card img{width:100%;height:140px;object-fit:cover;border-radius:8px;}
+  .news-card h3{margin:8px 0 4px;font-size:1rem;}
+  .news-card p{font-size:0.9rem;color:#444;}
+  .news-card small{color:#666;}
+  .filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+  .filter-btn{padding:6px 12px;border-radius:8px;border:none;cursor:pointer;background:#eee;}
+  .filter-btn.active{background:#007bff;color:#fff;}
+  .pagination{display:flex;gap:6px;justify-content:center;margin-top:16px;flex-wrap:wrap;}
+  .page-btn{padding:6px 12px;border:none;background:#ddd;border-radius:6px;cursor:pointer;}
+  .page-btn.active{background:#007bff;color:#fff;}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="logo">krishidost</div>
+  <div class="navbar-controls">
+    <button id="themeToggle" class="icon-btn" title="Toggle theme">🌙</button>
+  </div>
+</nav>
+
+<main>
+  <h1>📰 Agriculture News</h1>
+  <p>Stay updated on crop, market, policy, and training news.</p>
+
+  <!-- Navigation Links -->
+  <nav>
+    <a href="../index.html">🏠 Home</a>
+    <a href="weather.html">☀️ Weather</a>
+    <a href="market.html">📈 Market</a>
+    <a href="community.html">👥 Community</a>
+    <a href="reels.html">🎬 Reels</a>
+    <a href="chat.html">🤖 AI Chat</a>
+    <a href="experience.html">🌾 Experience</a>
+    <a href="profile.html">⚙️ Profile</a>
+    <a href="news.html">📰 News</a>
+  </nav>
+
+  <section>
+    <div class="filters">
+      <button class="filter-btn active" data-cat="all">All</button>
+      <button class="filter-btn" data-cat="policy">Policy</button>
+      <button class="filter-btn" data-cat="market">Market</button>
+      <button class="filter-btn" data-cat="training">Training</button>
+    </div>
+
+    <div id="newsContainer" class="news-container"></div>
+    <div class="pagination" id="pagination"></div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2025 krishidost — Agriculture News</p>
+</footer>
+
+<script>
+const demoNews = [
+  {title:"New Crop Subsidy Announced",category:"policy",body:"Government announces subsidies for wheat and maize farmers in India.",img:"https://source.unsplash.com/400x250/?farm",date:"2025-12-01"},
+  {title:"Market Price Rise for Soybean",category:"market",body:"Soybean prices increase by 5% due to export demand.",img:"https://source.unsplash.com/400x250/?soybean",date:"2025-12-02"},
+  {title:"Farmer Training Camp in Karnataka",category:"training",body:"A new training program to educate farmers on modern irrigation.",img:"https://source.unsplash.com/400x250/?training",date:"2025-11-30"},
+  {title:"New Export Policy",category:"policy",body:"Policy changes to promote organic produce exports.",img:"https://source.unsplash.com/400x250/?policy",date:"2025-11-29"},
+  {title:"Market Trends Update",category:"market",body:"Price fluctuations observed in rice and pulses markets.",img:"https://source.unsplash.com/400x250/?market",date:"2025-12-01"},
+  {title:"Agri Workshop",category:"training",body:"Workshop to demonstrate crop rotation techniques.",img:"https://source.unsplash.com/400x250/?workshop",date:"2025-11-28"}
+];
+
+let currentCategory = 'all';
+let currentPage = 1;
+const pageSize = 3;
+
+// Render News Cards
+function renderNews(list){
+  const container = document.getElementById('newsContainer');
+  container.innerHTML = '';
+  const start = (currentPage-1)*pageSize;
+  const pageItems = list.slice(start, start+pageSize);
+  pageItems.forEach(item=>{
+    const card = document.createElement('div');
+    card.className = 'news-card';
+    card.innerHTML = `
+      <img src="${item.img}" alt="">
+      <h3>${item.title}</h3>
+      <p>${item.body}</p>
+      <small>${item.date}</small>
+    `;
+    container.appendChild(card);
+  });
+  renderPagination(list.length);
+}
+
+// Render Pagination Buttons
+function renderPagination(totalItems){
+  const pages = Math.ceil(totalItems/pageSize);
+  const pag = document.getElementById('pagination');
+  pag.innerHTML = '';
+  for(let i=1;i<=pages;i++){
+    const btn = document.createElement('button');
+    btn.className = 'page-btn' + (i===currentPage ? ' active' : '');
+    btn.textContent = i;
+    btn.onclick = () => { currentPage = i; filterAndRender(); };
+    pag.appendChild(btn);
+  }
+}
+
+// Filter and Render
+function filterAndRender(){
+  let filtered = currentCategory==='all' ? demoNews : demoNews.filter(n=>n.category===currentCategory);
+  renderNews(filtered);
+}
+
+// Filter Buttons Event
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCategory = btn.dataset.cat;
+    currentPage = 1;
+    filterAndRender();
+  });
+});
+
+// Optional: Fetch live news from NewsAPI or any agriculture news API
+async function fetchLiveNews(apiKey){
+  if(!apiKey){ console.warn('No API key provided. Using demo news.'); return filterAndRender(); }
+  try{
+    const res = await fetch(`https://newsapi.org/v2/everything?q=agriculture+India&apiKey=${apiKey}&pageSize=20`);
+    const data = await res.json();
+    if(data.articles){
+      demoNews.splice(0,demoNews.length,...data.articles.map(a=>({
+        title:a.title,
+        category:'market',
+        body:a.description||'',
+        img:a.urlToImage||'https://source.unsplash.com/400x250/?farm',
+        date:a.publishedAt.slice(0,10)
+      })));
+      filterAndRender();
+    }
+  }catch(e){ console.error('Error fetching live news', e); }
+}
+
+// Initial render
+filterAndRender();
+</script>
+</body>
+</html>
+

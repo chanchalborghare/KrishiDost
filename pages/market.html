@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>krishidost — Market Prices</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);} 
+    th,td{padding:12px;border-bottom:1px solid #e5e5e5;text-align:left;} 
+    th{background:var(--primary-light);font-weight:bold;} 
+    .green{color:#16a34a;font-weight:bold;} 
+    .red{color:#dc2626;font-weight:bold;} 
+    #loading{text-align:center;padding:20px;display:none;} 
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="logo">krishidost</div>
+  <div class="navbar-controls">
+    <button id="themeToggle" class="icon-btn" title="Toggle theme">🌙</button>
+  </div>
+</nav>
+
+<main>
+  <h1>📈 Market Prices</h1>
+  <p>Track daily commodity prices and market trends in your region.</p>
+
+  <nav>
+    <a href="../index.html">🏠 Home</a>
+    <a href="weather.html">☀️ Weather</a>
+    <a href="market.html">📈 Market</a>
+    <a href="community.html">👥 Community</a>
+    <a href="reels.html">🎬 Reels</a>
+    <a href="chat.html">🤖 AI Chat</a>
+    <a href="experience.html">🌾 Experience</a>
+    <a href="profile.html">⚙️ Profile</a>
+  </nav>
+
+  <!-- SEARCH + REGION FILTER -->
+  <section>
+    <h2>Search Prices</h2>
+    <div class="grid" style="max-width:600px;gap:10px;">
+      <input type="text" id="searchBox" placeholder="Search crop..." oninput="applyFilters()" style="padding:10px;border-radius:6px;border:1px solid #ccc;">
+      <select id="regionSelect" onchange="applyFilters()" style="padding:10px;border-radius:6px;border:1px solid #ccc;">
+        <option value="all">All Regions</option>
+        <option value="Punjab">Punjab</option>
+        <option value="Gujarat">Gujarat</option>
+        <option value="Karnataka">Karnataka</option>
+        <option value="Tamil Nadu">Tamil Nadu</option>
+        <option value="Rajasthan">Rajasthan</option>
+      </select>
+    </div>
+
+    <div id="loading">Loading market prices...</div>
+
+    <table style="margin-top:20px;">
+      <thead>
+        <tr>
+          <th>Crop</th>
+          <th>Market</th>
+          <th>Min Price</th>
+          <th>Max Price</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="priceTable"></tbody>
+    </table>
+  </section>
+
+  <!-- STATIC CARDS -->
+  <section>
+    <h2>Today's Prices</h2>
+    <div class="grid">
+      <div class="card"><h3>🌾 Wheat</h3><p><strong>₹2,100</strong></p><p>↑ 2%</p></div>
+      <div class="card"><h3>🌽 Corn</h3><p><strong>₹1,950</strong></p><p>↓ 1%</p></div>
+      <div class="card"><h3>🍚 Rice</h3><p><strong>₹2,450</strong></p><p>↑ 0.5%</p></div>
+      <div class="card"><h3>🫘 Pulses</h3><p><strong>₹5,200</strong></p><p>↑ 3%</p></div>
+      <div class="card"><h3>🥔 Potatoes</h3><p><strong>₹1,200</strong></p><p>↓ 0.8%</p></div>
+      <div class="card"><h3>🍅 Tomatoes</h3><p><strong>₹2,800</strong></p><p>↑ 1.2%</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2025 krishidost — Market Data Updated Daily</p>
+</footer>
+
+<script>
+const samplePrices=[
+ {crop:"Wheat", market:"Punjab", min:2100, max:2200, prev:2050, date:"2025-02-01"},
+ {crop:"Corn", market:"Karnataka", min:1750, max:1950, prev:2000, date:"2025-02-01"},
+ {crop:"Rice", market:"Tamil Nadu", min:2400, max:2550, prev:2500, date:"2025-02-01"},
+ {crop:"Pulses", market:"Rajasthan", min:5000, max:5300, prev:5200, date:"2025-02-01"},
+ {crop:"Tomatoes", market:"Gujarat", min:2500, max:2800, prev:2750, date:"2025-02-01"}
+];
+
+function renderPrices(data){
+ const table=document.getElementById('priceTable');
+ table.innerHTML="";
+ data.forEach(r=>{
+   const minColor=r.min>r.prev?"green":r.min<r.prev?"red":"";
+   const maxColor=r.max>r.prev?"green":r.max<r.prev?"red":"";
+   table.innerHTML+=`<tr>
+     <td>${r.crop}</td>
+     <td>${r.market}</td>
+     <td class="${minColor}">${r.min}</td>
+     <td class="${maxColor}">${r.max}</td>
+     <td>${r.date}</td>
+   </tr>`;
+ });
+}
+
+function applyFilters(){
+ let filtered=[...samplePrices];
+ const search=document.getElementById('searchBox').value.toLowerCase();
+ const region=document.getElementById('regionSelect').value;
+ if(search) filtered=filtered.filter(x=>x.crop.toLowerCase().includes(search));
+ if(region!=='all') filtered=filtered.filter(x=>x.market===region);
+ renderPrices(filtered);
+}
+
+// Optional: fetch live market data
+async function fetchLivePrices(apiKey){
+  // Example placeholder for real API
+  // const res = await fetch(`https://api.example.com/market?country=IN&apikey=${apiKey}`);
+  // const data = await res.json();
+  // process data and call renderPrices(data);
+  console.log('fetchLivePrices called. Replace with real API.');
+}
+
+window.onload=function(){
+ document.getElementById('loading').style.display='block';
+ setTimeout(()=>{
+   document.getElementById('loading').style.display='none';
+   renderPrices(samplePrices);
+
+   // Optional: fetch live prices
+   // fetchLivePrices('YOUR_API_KEY_HERE');
+
+ },700);
+};
+</script>
+
+<script src="../js/main.js"></script>
+</body>
+</html>
+

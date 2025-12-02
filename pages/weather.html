@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .flex { display: flex; gap: 10px; }
+    button { padding: 10px 16px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { opacity: 0.9; }
+    input, select { padding: 10px; width: 100%; border: 1px solid #ccc; border-radius: 5px; }
+    .weather-icon { width: 80px; }
+    .suitable { color: green; font-weight: bold; }
+    .not-suitable { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <h2>Weather Information</h2>
+
+  <div class="card">
+    <div class="flex">
+      <input id="cityInput" type="text" placeholder="Enter City" />
+      <button onclick="onFetchWeather()">Fetch Weather</button>
+    </div>
+  </div>
+
+  <div id="weatherResult" class="card" style="display:none;"></div>
+
+  <div class="card">
+    <h3>Check Crop Suitability</h3>
+    <select id="cropSelect">
+      <option value="cotton">Cotton</option>
+      <option value="soybean">Soybean</option>
+      <option value="paddy">Paddy</option>
+      <option value="wheat">Wheat</option>
+      <option value="turmeric">Turmeric</option>
+    </select>
+    <button style="margin-top:10px;" onclick="onCheckSuitability()">Check Suitability</button>
+    <div id="suitResult" style="margin-top:10px;"></div>
+  </div>
+
+  <script>
+    // --------------------------------------------
+    // ADD YOUR OPENWEATHERMAP API KEY HERE
+    // Example: const API_KEY = "abc123";
+    // --------------------------------------------
+    const API_KEY = ""; // Leave blank to use demo fallback
+
+    function onFetchWeather() {
+      const city = document.getElementById('cityInput').value.trim();
+      if (!city) return alert('Enter a city');
+      fetchWeather(city);
+    }
+
+    async function fetchWeather(city) {
+      const weatherResult = document.getElementById('weatherResult');
+
+      // If API key missing => show demo data
+      if (!API_KEY) {
+        const demo = {
+          temp: 29,
+          humidity: 55,
+          wind: 3.5,
+          icon: "10d",
+          city
+        };
+        saveLastWeather(demo);
+        renderWeather(demo);
+        return;
+      }
+
+      try {
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.cod !== 200) {
+          alert(data.message);
+          return;
+        }
+
+        const weather = {
+          temp: data.main.temp,
+          humidity: data.main.humidity,
+          wind: data.wind.speed,
+          icon: data.weather[0].icon,
+          city: data.name
+        };
+
+        saveLastWeather(weather);
+        renderWeather(weather);
+      } catch (err) {
+        alert('Failed to fetch weather');
+      }
+    }
+
+    function saveLastWeather(data) {
+      localStorage.setItem('lastWeather', JSON.stringify(data));
+    }
+
+    function renderWeather(w) {
+      const box = document.getElementById('weatherResult');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <h3>${w.city}</h3>
+        <div class="flex" style="align-items:center;">
+          <img class="weather-icon" src="https://openweathermap.org/img/wn/${w.icon}@2x.png" />
+          <div>
+            <p><strong>Temperature:</strong> ${w.temp}°C</p>
+            <p><strong>Humidity:</strong> ${w.humidity}%</p>
+            <p><strong>Wind:</strong> ${w.wind} m/s</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function onCheckSuitability() {
+      const crop = document.getElementById('cropSelect').value;
+      const saved = JSON.parse(localStorage.getItem('lastWeather'));
+      if (!saved) return alert('Fetch weather first');
+
+      const result = checkSuitability(crop, saved);
+      const box = document.getElementById('suitResult');
+      box.innerHTML = `<p class="${result.status === 'Suitable' ? 'suitable':'not-suitable'}">${result.status}: ${result.reason}</p>`;
+    }
+
+    function checkSuitability(crop, weather) {
+      const { temp, humidity } = weather;
+
+      const ranges = {
+        cotton: { t:[21,30], h:[40,60] },
+        soybean:{ t:[20,30], h:[50,70] },
+        paddy:  { t:[25,35], h:[60,85] },
+        wheat:  { t:[10,25], h:[40,60] },
+        turmeric:{ t:[20,30], h:[70,90] }
+      };
+
+      const r = ranges[crop];
+      let okT = temp >= r.t[0] && temp <= r.t[1];
+      let okH = humidity >= r.h[0] && humidity <= r.h[1];
+
+      if (okT && okH) return { status: "Suitable", reason: "Weather matches ideal temperature and humidity." };
+      return { status: "Not Suitable", reason: `Needed T:${r.t[0]}-${r.t[1]}°C H:${r.h[0]}-${r.h[1]}%` };
+    }
+
+    // Load last weather on page load
+    window.onload = () => {
+      const saved = JSON.parse(localStorage.getItem('lastWeather'));
+      if (saved) renderWeather(saved);
+    }
+
+  </script>
+</body>
+</html>

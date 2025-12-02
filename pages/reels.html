@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>krishidost — All-in-One</title>
+<style>
+  :root{
+    --primary:#007bff; --primary-light:#cce5ff; --surface:#fefefe; --shadow:0 2px 12px rgba(0,0,0,0.08);
+    --bg:#fff; --text:#111;
+  }
+  body.dark{--bg:#121212; --text:#eee; --surface:#1e1e1e; --shadow:0 2px 12px rgba(0,0,0,0.5);}
+  body{margin:0;font-family:sans-serif;background:var(--bg);color:var(--text);}
+  .navbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--primary);color:#fff;}
+  .icon-btn{border:none;background:none;font-size:20px;cursor:pointer;}
+  nav a{margin:0 6px;text-decoration:none;color:var(--text);}
+  main{padding:16px;max-width:1200px;margin:auto;}
+  h1,h2,h3{margin:8px 0;}
+  .grid{display:grid;gap:12px;}
+  .card{background:var(--surface);padding:12px;border-radius:12px;box-shadow:var(--shadow);}
+  .btn.primary{padding:8px 12px;border:none;background:var(--primary);color:#fff;border-radius:6px;cursor:pointer;}
+  .btn.danger{padding:8px 12px;border:none;background:#d32f2f;color:#fff;border-radius:6px;cursor:pointer;}
+  .btn.like-btn{padding:8px 12px;border:none;background:#ff9800;color:#fff;border-radius:6px;cursor:pointer;}
+  input,select,textarea{width:100%;padding:8px;margin:4px 0;border-radius:6px;border:1px solid #ccc;background:var(--surface);color:var(--text);}
+  table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);}
+  th,td{padding:12px;border-bottom:1px solid #e5e5e5;text-align:left;}
+  th{background:var(--primary-light);font-weight:bold;}
+  .green{color:#16a34a;font-weight:bold;}
+  .red{color:#dc2626;font-weight:bold;}
+  .news-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px;}
+  .news-card{background:var(--surface);padding:12px;border-radius:12px;box-shadow:var(--shadow);}
+  .news-card img{width:100%;height:140px;object-fit:cover;border-radius:8px;}
+  .filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+  .filter-btn{padding:6px 12px;border-radius:8px;border:none;cursor:pointer;background:#eee;}
+  .filter-btn.active{background:#007bff;color:#fff;}
+  .pagination{display:flex;gap:6px;justify-content:center;margin-top:16px;}
+  .page-btn{padding:6px 12px;border:none;background:#ddd;border-radius:6px;cursor:pointer;}
+  .page-btn.active{background:#007bff;color:#fff;}
+  .profile-pic{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--primary);}
+  .stats{display:flex;justify-content:space-between;margin-top:20px;padding:12px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);}
+  .stat-item{text-align:center;font-size:14px;}
+  .stat-item span{display:block;font-weight:bold;font-size:18px;}
+  .media-grid{margin-top:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .media-grid img, .media-grid video{width:100%;height:120px;object-fit:cover;border-radius:8px;}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="logo">krishidost</div>
+  <div class="navbar-controls">
+    <button id="themeToggle" class="icon-btn" title="Toggle theme">🌙</button>
+  </div>
+</nav>
+
+<nav style="text-align:center;margin:12px 0;">
+  <a href="#market">📈 Market</a>
+  <a href="#news">📰 News</a>
+  <a href="#experience">🌾 Experience</a>
+  <a href="#community">👥 Community</a>
+  <a href="#profile">⚙️ Profile & Reels</a>
+</nav>
+
+<main>
+<!-- MARKET SECTION -->
+<section id="market">
+  <h1>📈 Market Prices</h1>
+  <div class="grid" style="max-width:600px;gap:10px;">
+    <input type="text" id="searchBox" placeholder="Search crop..." oninput="applyFilters()">
+    <select id="regionSelect" onchange="applyFilters()">
+      <option value="all">All Regions</option>
+      <option value="Punjab">Punjab</option>
+      <option value="Gujarat">Gujarat</option>
+      <option value="Karnataka">Karnataka</option>
+      <option value="Tamil Nadu">Tamil Nadu</option>
+      <option value="Rajasthan">Rajasthan</option>
+    </select>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Crop</th><th>Market</th><th>Min Price</th><th>Max Price</th><th>Date</th></tr>
+    </thead>
+    <tbody id="priceTable"></tbody>
+  </table>
+</section>
+
+<!-- NEWS SECTION -->
+<section id="news">
+  <h1>📰 Agriculture News</h1>
+  <div class="filters">
+    <button class="filter-btn active" data-cat="all">All</button>
+    <button class="filter-btn" data-cat="policy">Policy</button>
+    <button class="filter-btn" data-cat="market">Market</button>
+    <button class="filter-btn" data-cat="training">Training</button>
+  </div>
+  <div id="newsContainer" class="news-container"></div>
+  <div class="pagination" id="pagination"></div>
+</section>
+
+<!-- EXPERIENCE SECTION -->
+<section id="experience">
+  <h1>🌾 Experience Corner</h1>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));">
+    <div class="card"><h3>🌾 Rajesh's Wheat Success</h3><p>Punjab - ↑35% yield with drip irrigation</p></div>
+    <div class="card"><h3>🍅 Priya's Vegetable Farm</h3><p>Karnataka - 3x profit from organic farming</p></div>
+  </div>
+</section>
+
+<!-- COMMUNITY SECTION -->
+<section id="community">
+  <h1>👥 Community Forums</h1>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));">
+    <div class="card"><h3>🌾 Crop Management</h3><button class="btn primary">Join</button></div>
+    <div class="card"><h3>💧 Irrigation</h3><button class="btn primary">Join</button></div>
+  </div>
+</section>
+
+<!-- PROFILE + REELS SECTION -->
+<section id="profile">
+  <h1>⚙️ Profile & Reels</h1>
+  <div style="max-width:600px;margin:auto;">
+    <div style="text-align:center;">
+      <img id="profilePic" class="profile-pic" src="https://via.placeholder.com/120">
+      <br><button class="btn primary" onclick="document.getElementById('photoInput').click()">Upload Photo</button>
+      <input type="file" id="photoInput" accept="image/*" style="display:none;">
+    </div>
+    <label>Name</label><input id="name" type="text" placeholder="Your Name">
+    <label>Village</label><input id="village" type="text" placeholder="Your Village">
+    <label>Bio</label><textarea id="bio" rows="3" placeholder="Write something..."></textarea>
+    <button class="btn primary" style="width:100%;margin-top:12px;" onclick="saveProfile()">Save Profile</button>
+
+    <div class="stats">
+      <div class="stat-item"><span id="postsCount">0</span>Posts</div>
+      <div class="stat-item"><span id="reelsCount">0</span>Reels</div>
+      <div class="stat-item"><span id="followersCount">0</span>Followers</div>
+      <div class="stat-item"><span id="followingCount">0</span>Following</div>
+    </div>
+
+    <h3>Your Media</h3>
+    <div class="media-grid" id="mediaGrid"></div>
+
+    <h3>🎬 Upload Reel</h3>
+    <div class="card">
+      <input type="file" id="reelFile" accept="video/*,image/*"><br><br>
+      <textarea id="caption" rows="2" placeholder="Write a caption..." style="width:100%; padding:8px;"></textarea><br><br>
+      <button class="btn primary" onclick="handleUpload()">Upload</button>
+    </div>
+
+    <h3>Your Reels</h3>
+    <div id="reelsContainer"></div>
+  </div>
+</section>
+
+</main>
+<footer style="text-align:center;padding:12px;margin-top:20px;">&copy; 2025 krishidost</footer>
+
+<script>
+  // THEME
+  const themeToggle = document.getElementById('themeToggle');
+  themeToggle.onclick = ()=> {document.body.classList.toggle('dark'); localStorage.setItem('theme', document.body.classList.contains('dark')?'dark':'light');}
+  if(localStorage.getItem('theme')==='dark') document.body.classList.add('dark');
+
+  // PROFILE
+  document.getElementById("photoInput").addEventListener("change", function() {
+    const file = this.files[0];
+    if(file){
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById("profilePic").src = e.target.result;
+        let media = JSON.parse(localStorage.getItem('media'))||[];
+        media.push(e.target.result);
+        localStorage.setItem('media',JSON.stringify(media));
+        loadMedia();
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  function saveProfile(){
+    const p = {
+      name:document.getElementById('name').value,
+      village:document.getElementById('village').value,
+      bio:document.getElementById('bio').value,
+      photoURL:document.getElementById('profilePic').src
+    };
+    localStorage.setItem('profile',JSON.stringify(p));
+    alert('Profile saved!');
+    loadProfile();
+  }
+
+  function loadProfile(){
+    const p = JSON.parse(localStorage.getItem('profile'));
+    if(p){
+      document.getElementById('name').value=p.name;
+      document.getElementById('village').value=p.village;
+      document.getElementById('bio').value=p.bio;
+      document.getElementById('profilePic').src=p.photoURL;
+    }
+    loadStats();
+    loadMedia();
+    renderReels();
+  }
+
+  function loadStats(){
+    const stats = JSON.parse(localStorage.getItem('stats'))||{posts:3,reels:0,followers:120,following:98};
+    document.getElementById('postsCount').innerText=stats.posts;
+    document.getElementById('reelsCount').innerText=stats.reels;
+    document.getElementById('followersCount').innerText=stats.followers;
+    document.getElementById('followingCount').innerText=stats.following;
+  }
+
+  function loadMedia(){
+    const media = JSON.parse(localStorage.getItem('media'))||[];
+    const grid = document.getElementById('mediaGrid');
+    grid.innerHTML='';
+    media.forEach(src=>{
+      const img = document.createElement('img'); img.src=src; grid.appendChild(img);
+    });
+  }
+
+  // MARKET
+  const samplePrices=[
+    {crop:"Wheat", market:"Punjab", min:2100, max:2200, prev:2050, date:"2025-12-01"},
+    {crop:"Corn", market:"Karnataka", min:1750, max:1950, prev:2000, date:"2025-12-01"},
+    {crop:"Rice", market:"Tamil Nadu", min:2400, max:2550, prev:2500, date:"2025-12-01"}
+  ];
+
+  function renderPrices(data){
+    const table=document.getElementById('priceTable'); table.innerHTML='';
+    data.forEach(r=>{
+      const minColor=r.min>r.prev?"green":r.min<r.prev?"red":"";
+      const maxColor=r.max>r.prev?"green":r.max<r.prev?"red":"";
+      table.innerHTML+=`<tr><td>${r.crop}</td><td>${r.market}</td><td class="${minColor}">${r.min}</td><td class="${maxColor}">${r.max}</td><td>${r.date}</td></tr>`;
+    });
+  }
+
+  function applyFilters(){
+    let filtered=[...samplePrices];
+    const search=document.getElementById('searchBox').value.toLowerCase();
+    const region=document.getElementById('regionSelect').value;
+    if(search) filtered=filtered.filter(x=>x.crop.toLowerCase().includes(search));
+    if(region!=='all') filtered=filtered.filter(x=>x.market===region);
+    renderPrices(filtered);
+  }
+  renderPrices(samplePrices);
+
+  // NEWS
+  const demoNews = [
+    {title:"New Crop Subsidy Announced",category:"policy",body:"Subsidies for wheat and maize.",img:"https://source.unsplash.com/400x250/?farm",date:"2025-12-01"},
+    {title:"Market Price Rise for Soybean",category:"market",body:"Soybean prices increase by 5%.",img:"https://source.unsplash.com/400x250/?soybean",date:"2025-12-02"},
+    {title:"Farmer Training Camp",category:"training",body:"Training on modern irrigation.",img:"https://source.unsplash.com/400x250/?training",date:"2025-11-30"}
+  ];
+
+  let currentCategory='all', currentPage=1, pageSize=3;
+
+  function renderNews(list){
+    const container=document.getElementById('newsContainer'); container.innerHTML='';
+    const start=(currentPage-1)*pageSize; const pageItems=list.slice(start,start+pageSize);
+    pageItems.forEach(item=>{
+      const card=document.createElement('div'); card.className='news-card';
+      card.innerHTML=`<img src="${item.img}" alt=""><h3>${item.title}</h3><p>${item.body}</p><small>${item.date}</small>`;
+      container.appendChild(card);
+    });
+    renderPagination(list.length);
+  }
+
+  function renderPagination(totalItems){
+    const pages=Math.ceil(totalItems/pageSize);
+    const pag=document.getElementById('pagination'); pag.innerHTML='';
+    for(let i=1;i<=pages;i++){
+      const btn=document.createElement('button');
+      btn.className='page-btn'+(i===currentPage?' active':'');
+      btn.textContent=i; btn.onclick=()=>{currentPage=i; filterAndRender();}
+      pag.appendChild(btn);
+    }
+  }
+
+  function filterAndRender(){
+    let filtered=demoNews;
+    if(currentCategory!=='all') filtered=demoNews.filter(n=>n.category===currentCategory);
+    renderNews(filtered);
+  }
+
+  document.querySelectorAll('.filter-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active'); currentCategory=btn.dataset.cat; currentPage=1;
+      filterAndRender();
+    });
+  });
+
+  // REELS
+  function handleUpload(){
+    const fileInput=document.getElementById('reelFile');
+    const caption=document.getElementById('caption').value.trim();
+    const file=fileInput.files[0];
+    if(!file){alert('Select a file first!'); return;}
+    if(!file.type.startsWith('video/') && !file.type.startsWith('image/')){alert('Only images or videos allowed.'); return;}
+    if(file.size > 5*1024*1024){alert('File must be under 5MB.'); return;}
+
+    const reader=new FileReader();
+    reader.onload = e=>{
+      const base64=e.target.result;
+      const reel={id:Date.now(),media:base64,type:file.type.startsWith('video')?'video':'image',caption,owner:'You',likes:0,timestamp:new Date().toLocaleString()};
+      const reels=JSON.parse(localStorage.getItem('reels')||'[]');
+      reels.unshift(reel); localStorage.setItem('reels',JSON.stringify(reels));
+
+      // Update media grid & stats
+      let media = JSON.parse(localStorage.getItem('media'))||[];
+      media.push(base64); localStorage.setItem('media',JSON.stringify(media));
+      const stats = JSON.parse(localStorage.getItem('stats'))||{posts:0,reels:0,followers:120,following:98};
+      stats.reels++; stats.posts++; localStorage.setItem('stats',JSON.stringify(stats));
+      loadStats(); loadMedia(); renderReels();
+    }
+    reader.readAsDataURL(file);
+  }
+
+  function renderReels(){
+    const container=document.getElementById('reelsContainer');
+    const reels=JSON.parse(localStorage.getItem('reels')||'[]');
+    container.innerHTML='';
+    reels.forEach(reel=>{
+      const card=document.createElement('div'); card.className='card';
+      let mediaHTML = reel.type==='video'?`<video controls src="${reel.media}"></video>`:`<img src="${reel.media}">`;
+      card.innerHTML=`<p><strong>${reel.owner}</strong> · <small>${reel.timestamp}</small></p>${mediaHTML}<p>${reel.caption}</p>
+      <button class="btn like-btn" onclick="likeReel(${reel.id})">❤️ Like (${reel.likes})</button>
+      <button class="btn danger" onclick="deleteReel(${reel.id})">Delete</button>`;
+      container.appendChild(card);
+    });
+  }
+
+  function likeReel(id){
+    const reels=JSON.parse(localStorage.getItem('reels')||'[]');
+    const reel=reels.find(r=>r.id===id); reel.likes++;
+    localStorage.setItem('reels',JSON.stringify(reels));
+    renderReels();
+  }
+
+  function deleteReel(id){
+    let reels=JSON.parse(localStorage.getItem('reels')||'[]');
+    reels=reels.filter(r=>r.id!==id); localStorage.setItem('reels',JSON.stringify(reels));
+    const stats = JSON.parse(localStorage.getItem('stats'))||{posts:0,reels:0,followers:120,following:98};
+    stats.reels = Math.max(stats.reels-1,0); stats.posts = Math.max(stats.posts-1,0);
+    localStorage.setItem('stats',JSON.stringify(stats));
+    loadStats();
+    renderReels();
+  }
+
+  window.onload=()=>{
+    loadProfile(); filterAndRender(); applyFilters();
+  };
+</script>
+</body>
+</html>
